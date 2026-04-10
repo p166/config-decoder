@@ -21,6 +21,13 @@
     <item>
      <widget class="QPlainTextEdit" name="plainTextEdit_2"/>
     </item>
+        <item>
+         <widget class="QPlainTextEdit" name="plainTextEdit_3">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+         </widget>
+        </item>
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">

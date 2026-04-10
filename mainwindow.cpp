@@ -2,6 +2,37 @@
 #include "ui_mainwindow.h"
 
 #include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonValue>
+
+void MainWindow::updateRenderedConfig(const QString &decodedData)
+{
+    QString rendered;
+
+    const QJsonDocument rootDoc = QJsonDocument::fromJson(decodedData.toUtf8());
+    if (rootDoc.isObject()) {
+        const QJsonObject rootObj = rootDoc.object();
+        const QString dns1 = rootObj.value("dns1").toString();
+        const QString dns2 = rootObj.value("dns2").toString();
+
+        const QJsonArray containers = rootObj.value("containers").toArray();
+        if (!containers.isEmpty() && containers.at(0).isObject()) {
+            const QJsonObject containerObj = containers.at(0).toObject();
+            const QJsonObject awgObj = containerObj.value("awg").toObject();
+            const QString lastConfigStr = awgObj.value("last_config").toString();
+
+            const QJsonDocument lastConfigDoc = QJsonDocument::fromJson(lastConfigStr.toUtf8());
+            if (lastConfigDoc.isObject()) {
+                rendered = lastConfigDoc.object().value("config").toString();
+                rendered.replace("$PRIMARY_DNS", dns1);
+                rendered.replace("$SECONDARY_DNS", dns2);
+            }
+        }
+    }
+
+    ui->plainTextEdit_3->setPlainText(rendered);
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -30,6 +61,8 @@ void MainWindow::on_plainTextEdit_textChanged()
     ui->plainTextEdit_2->blockSignals(true);
     ui->plainTextEdit_2->setPlainText(QString(ba));
     ui->plainTextEdit_2->blockSignals(false);
+
+    updateRenderedConfig(QString::fromUtf8(ba));
 }
 
 
@@ -45,5 +78,7 @@ void MainWindow::on_plainTextEdit_2_textChanged()
     ui->plainTextEdit->blockSignals(true);
     ui->plainTextEdit->setPlainText(s);
     ui->plainTextEdit->blockSignals(false);
+
+    updateRenderedConfig(data);
 }
 

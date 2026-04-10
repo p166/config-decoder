@@ -20,6 +20,8 @@ private slots:
     void on_plainTextEdit_2_textChanged();
 
 private:
+    void updateRenderedConfig(const QString &decodedData);
+
     Ui::MainWindow *ui;
 };
 #endif // MAINWINDOW_H
